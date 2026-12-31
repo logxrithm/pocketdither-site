@@ -2,6 +2,7 @@
 import { dip } from './bridge/bridge.js';
 
 const root = document.documentElement, $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = new URL('../pd-1/', import.meta.url).href;   // the app has its own folder
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---- the cartridge you picked stays in while you look around */
@@ -13,7 +14,7 @@ function insert(id) {
   if (!b) return;
   carts.forEach((c) => c.setAttribute('aria-pressed', c === b));
   $('#cart').textContent = b.dataset.line;
-  $('#open-cart').href = `../#look=${b.dataset.look}`; $('#open-cart').textContent = `OPEN ${b.dataset.name}`;
+  $('#open-cart').href = `${app}#look=${b.dataset.look}`; $('#open-cart').textContent = `OPEN ${b.dataset.name}`;
 }
 // A new cartridge pours its own color in. The first tap borrows the new colors for a moment to see what they are.
 carts.forEach((b) => b.addEventListener('click', () => {
@@ -49,7 +50,7 @@ if (split) {
   $$('.pad').forEach((b) => b.addEventListener('click', () => {
     $$('.pad').forEach((c) => c.setAttribute('aria-pressed', c === b));
     dots.src = b.dataset.src; $('#look').textContent = b.dataset.name; $('#wearing').textContent = b.dataset.name;
-    $('#open').href = `../#look=${b.dataset.look}`;
+    $('#open').href = `${app}#look=${b.dataset.look}`;
   }));
   set(50);
   if (!calm.matches) { // the line crosses once and leaves dots behind it

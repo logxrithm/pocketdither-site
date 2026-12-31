@@ -2,130 +2,158 @@
 <html lang="en" data-hand="grid">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PocketDither PD-1</title>
-<meta name="claude:search" content="A pocket dithering machine styled like a matte retro handheld with raised keys, slot faders and an LCD screen. Load photos or use the built-in test card, pick from 33 dithering, ordered, halftone, pattern, glitch and text-art styles, tune tone and palettes, shuffle looks with guard rails, swap cartridge colorways and export crisp PNGs. Also known as a dither tool, halftone generator, 1-bit photo filter or pixel art converter.">
-<meta name="description" content="A pocket machine that turns your photos into dots. Free, and your photos stay on your device.">
-<!-- the card chats and social apps show when someone sends the link -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="PocketDither PD-1">
+<meta name="claude:search" content="Main page of PocketDither PD-1, a free browser app styled as a pocket machine that dithers photos into dots. Visitors drag an orange line between a photo and its dots, swap seven cartridges that recolor the page, and open ready-made looks in the app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A pocket machine that turns your photos into dots. Free, and it works with the Wi-Fi off.">
+<meta name="theme-color" content="#d6d3cc">
 <meta property="og:title" content="PocketDither PD-1">
-<meta property="og:description" content="A pocket machine that turns your photos into dots. Free, and your photos stay on your device.">
-<meta property="og:url" content="https://pocketdither.com/">
+<meta property="og:description" content="A pocket machine that turns your photos into dots. Free, and it works with the Wi-Fi off.">
 <meta property="og:image" content="https://pocketdither.com/site/img/link-preview.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PD-1, a grey pocket machine that turns photos into dots">
+<meta property="og:url" content="https://pocketdither.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PD-1">
-<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="site/door.css">
+<link rel="stylesheet" href="site/site.css?v=3818ce22">
+<script>if(/^#from-(sand|grid)$/.test(location.hash))document.documentElement.classList.add("arriving")</script>
+<script>if(/look=/.test(location.hash))location.replace("pd-1/"+location.hash)</script>
 </head>
 <body>
-
-<div id="dev">
-<span class="fs" style="--r:45deg;left:12px;top:12px"></span><span class="fs" style="--r:-45deg;right:12px;top:12px"></span><span class="fs" style="--r:-45deg;left:12px;bottom:12px"></span><span class="fs" style="--r:45deg;right:12px;bottom:12px"></span>
-
-<header class="hd">
- <div class="tt" data-i="PD-1|Your pocket dithering machine. Everything you change shows on the screen right away."><b>PD-1</b><small>POCKETDITHER</small></div>
- <button class="k sq" id="bU" data-a="undo" aria-label="Undo" data-i="UNDO|Takes back your last change."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
- <button class="k sq" id="bR" data-a="redo" aria-label="Redo" data-i="REDO|Brings back what you undid."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
- <span class="gap"></span>
- <button class="k sq" id="bI" data-a="info" aria-label="Info mode" data-i="INFO|The magic key. While it glows, touch anything and PD-1 explains it."><b style="font-size:17px">?</b></button>
- <button class="k sq" id="bS" data-a="snd" aria-label="Sound" data-i="SOUND|Turns the clicky sounds on or off."><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="15" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="15" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/><circle cx="15" cy="15" r="1.7"/></svg></button>
- <button class="k sq" id="bH" data-a="hub" aria-label="Turn PD-1 over: news, switches, manual" data-i="HUB|Flips PD-1 over. News, switches, the manual and FEEDBACK are on the back."><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+<a class="skip" href="#main">Skip to the words</a>
+<header class="top shell"><span class="lock" style="--r:45deg;left:14px;top:14px"></span><span class="lock" style="--r:-45deg;right:14px;top:14px"></span>
+  <a class="home" href="./" aria-current="page">POCKETDITHER</a>
+  <a href="logxrithm/">Who made it</a>
+  <a href="privacy/">Privacy</a>
 </header>
-
-<section class="bz">
- <div class="bl"><span class="led" id="led"></span><i></i><span>DITHER MATRIX</span><em></em></div>
- <div class="lw" id="lw" data-i="SCREEN|Your dithered picture. Hold the half-moon key to peek at the original."><canvas id="scr" width="8" height="8" role="img" aria-label="Dithered picture"></canvas><div id="ib" aria-hidden="true"></div><div id="sm" aria-hidden="true"></div><canvas id="lp" aria-hidden="true"></canvas></div>
+<main id="main">
+<section class="hero">
+  <div>
+    <h1>PD-1</h1>
+    <p class="line">Photos in. Dots out.</p>
+    <p>A pocket machine that turns your photos into dots. It's free, and it runs right in your browser.</p>
+    <a class="key go" id="open" href="pd-1/#look=1.STD.ATK.TCD.px2.con10.gam10.diffuse100.zuwq">OPEN PD-1</a>
+    <p class="wear">It'll open wearing <span id="wearing">ATKINSON</span>.</p>
+  </div>
+  <div class="rig">
+    <div class="bezel">
+      <div class="strip" aria-hidden="true"><span>PHOTO</span><span id="look">ATKINSON</span></div>
+      <div class="glass">
+        <div class="split" data-dots="240" data-room="64" data-most="480" data-share=".476">
+          <img src="site/img/eli.jpg" width="960" height="1200" alt="Eli grinning in dark sunglasses, with curly hair and a big beard, standing in front of a forest.">
+          <img class="after dots" src="site/img/eli-std.png" width="240" height="300" alt="The same photo, made of dots.">
+          <span class="bar"></span>
+          <input type="range" min="0" max="100" step="0.5" value="50" aria-label="Slide between the photo and the dots">
+        </div>
+      </div>
+    </div>
+    <div class="pads" role="group" aria-label="Dot style">
+      <button class="pad" type="button" aria-pressed="true" data-name="ATKINSON" data-src="site/img/eli-std.png" data-look="1.STD.ATK.TCD.px2.con10.gam10.diffuse100.zuwq"><i style="--pic:url(../site/img/eli-std.png)"></i><b>ATKINSON</b></button>
+      <button class="pad" type="button" aria-pressed="false" data-name="BAYER 4" data-src="site/img/eli-green.png" data-look="1.HND.B4.PGR.px2.con10.gam10.thr128.pscale1.zhmy"><i style="--pic:url(../site/img/eli-green.png)"></i><b>BAYER 4</b></button>
+      <button class="pad" type="button" aria-pressed="false" data-name="LATE NIGHT TV" data-src="site/img/eli-tv.png" data-look="1.SIG.ATK.SUN.px3.con10.gam10.chroma3.scan45.diffuse100.zvvt"><i style="--pic:url(../site/img/eli-tv.png)"></i><b>LATE NIGHT TV</b></button>
+      <button class="pad" type="button" aria-pressed="false" data-name="PATCHES" data-src="site/img/eli-h16.png" data-look="1.H16.PCH.H16.px3.con10.gam10.thr128.pscale1.zep9"><i style="--pic:url(../site/img/eli-h16.png)"></i><b>PATCHES</b></button>
+      <button class="pad" type="button" aria-pressed="false" data-name="OPPOSITES" data-src="site/img/eli-opp.png" data-look="1.ZIN.ATK.1BT.px2.con25.gam10.diffuse100.sq-FLIP-750-500-0.zofe"><i style="--pic:url(../site/img/eli-opp.png)"></i><b>OPPOSITES</b></button>
+    </div>
+  </div>
 </section>
 
-<section class="tr">
- <button class="tk" id="cartBtn" data-a="carts" aria-label="Cartridges" data-i="CARTRIDGE|Swap cartridges. New colors, new vibe, same tools."><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="24" height="14" rx="2"/><circle class="rl" cx="8.5" cy="7.5" r="2.6"/><circle class="rl" cx="17.5" cy="7.5" r="2.6"/><path d="M11 7.5h4"/></svg><span id="cartCode">STD</span></button>
- <div class="il" id="il" data-i="STATUS|Shows the style, dot size, palette and effects in use.">ATK · 2PX
-TCD</div>
- <button class="tk ic" id="ab" aria-label="Hold to see original" data-i="ORIGINAL|Hold this to peek at your original photo while dithering."><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5a7.5 7.5 0 010 15z" fill="currentColor"/></svg></button>
- <button class="tk ic" data-a="focus" aria-label="Focus mode" data-i="FOCUS|Big picture mode. Tap again to bring the controls back."><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
- <button class="k ac" data-a="export" data-i="EXPORT|Makes the final picture so you can save it.">EXPORT</button>
+<section class="carts">
+  <div class="lead">
+    <h2>Swap the cartridge, get a new machine</h2>
+    <p>There are seven. Each one changes every color on PD-1 and gives your photo a different look. It works on this page too.</p>
+  </div>
+  <div class="rack" role="group" aria-label="Cartridges" tabindex="-1">
+    <button type="button" aria-pressed="true" data-insert="STD" data-name="STANDARD" data-line="The original. Good at everything." data-look="1.STD.ATK.TCD.px2.con10.gam10.diffuse100.zuwq"><img src="site/img/pd1-std-360.webp" srcset="site/img/pd1-std-180.webp 180w, site/img/pd1-std-360.webp 360w, site/img/pd1-std-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>STANDARD</span></button>
+    <button type="button" aria-pressed="false" data-insert="ZIN" data-name="ZINE" data-line="Photocopier punk. Black ink, cheap paper." data-look="1.ZIN.HDT.INK.px2.con10.gam10.cell6.angle45.zyho"><img src="site/img/pd1-zin-360.webp" srcset="site/img/pd1-zin-180.webp 180w, site/img/pd1-zin-360.webp 360w, site/img/pd1-zin-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>ZINE</span></button>
+    <button type="button" aria-pressed="false" data-insert="HND" data-name="HANDHELD" data-line="Pocket console from 1989." data-look="1.HND.B4.PGR.px2.con10.gam10.thr128.pscale1.zhmy"><img src="site/img/pd1-hnd-360.webp" srcset="site/img/pd1-hnd-180.webp 180w, site/img/pd1-hnd-360.webp 360w, site/img/pd1-hnd-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>HANDHELD</span></button>
+    <button type="button" aria-pressed="false" data-insert="SIG" data-name="SIGNAL" data-line="Late-night VHS. Fuzzy and glowing." data-look="1.SIG.ATK.NEO.px2.con10.gam10.chroma1.scan35.diffuse100.z29d"><img src="site/img/pd1-sig-360.webp" srcset="site/img/pd1-sig-180.webp 180w, site/img/pd1-sig-360.webp 360w, site/img/pd1-sig-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>SIGNAL</span></button>
+    <button type="button" aria-pressed="false" data-insert="TRM" data-name="TERMINAL" data-line="Green screen. Everything is text." data-look="1.TRM.ASC.PHO.px2.con10.gam10.tcell8.zjs6"><img src="site/img/pd1-trm-360.webp" srcset="site/img/pd1-trm-180.webp 180w, site/img/pd1-trm-360.webp 360w, site/img/pd1-trm-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>TERMINAL</span></button>
+    <button type="button" aria-pressed="false" data-insert="RSO" data-name="RISO" data-line="Two inks, slightly off. Very art school." data-look="1.RSO.HDT.PNK.px2.con10.gam10.grain25.cell6.angle45.zjfm"><img src="site/img/pd1-rso-360.webp" srcset="site/img/pd1-rso-180.webp 180w, site/img/pd1-rso-360.webp 360w, site/img/pd1-rso-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>RISO</span></button>
+    <button type="button" aria-pressed="false" data-insert="H16" data-name="HOME 16" data-line="The family computer. 16 colors, chunky dots." data-look="1.H16.PCH.H16.px3.con10.gam10.thr128.pscale1.zep9"><img src="site/img/pd1-h16-360.webp" srcset="site/img/pd1-h16-180.webp 180w, site/img/pd1-h16-360.webp 360w, site/img/pd1-h16-720.webp 720w" sizes="(max-width:1000px) 170px, 13vw" width="360" height="784" loading="lazy" alt=""><span>HOME 16</span></button>
+  </div>
+  <div class="now"><output id="cart">The original. Good at everything.</output><a class="key go" id="open-cart" href="pd-1/#look=1.STD.ATK.TCD.px2.con10.gam10.diffuse100.zuwq">OPEN STANDARD</a></div>
 </section>
 
-<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<section class="looks">
+  <div class="lead">
+    <h2>Eight looks, ready to wear</h2>
+    <p>Tap one and PD-1 opens with it on. Then load your own photo.</p>
+  </div>
+  <ul>
+    <li><a href="pd-1/#look=1.TRM.TXT.NEO.px1.con25.gam10.tcell8.full.w-MDE.zz8k"><span class="pic"><img class="dots" data-dots="320" data-fill src="site/img/binary.png" width="320" height="400" loading="lazy" alt=""></span><b>BINARY</b><small>Your picture, written in 0 and 1</small></a></li>
+    <li><a href="pd-1/#look=1.STD.HDT.RBP.px2.con20.gam10.cell6.angle45.zpw9"><span class="pic"><img class="dots" data-dots="160" data-fill src="site/img/comic.png" width="160" height="200" loading="lazy" alt=""></span><b>COMIC BOOK</b><small>Newspaper dots</small></a></li>
+    <li><a href="pd-1/#look=1.ZIN.XHT.NWS.px2.con20.gam10.spacing5.angle45.thick50.zoq9"><span class="pic"><img class="dots" data-dots="160" data-fill src="site/img/engraving.png" width="160" height="200" loading="lazy" alt=""></span><b>OLD ENGRAVING</b><small>Drawn with crossed lines</small></a></li>
+    <li><a href="pd-1/#look=1.ZIN.ATK.1BT.px2.con25.gam10.diffuse100.sq-FLIP-750-500-0.zofe"><span class="pic"><img class="dots" data-dots="160" data-fill src="site/img/opposites.png" width="160" height="200" loading="lazy" alt=""></span><b>OPPOSITES</b><small>Rings where black turns white</small></a></li>
+    <li><a href="pd-1/#look=1.SIG.ATK.SUN.px3.con10.gam10.chroma3.scan45.diffuse100.zvvt"><span class="pic"><img class="dots" data-dots="107" data-fill src="site/img/tv.png" width="107" height="134" loading="lazy" alt=""></span><b>LATE NIGHT TV</b><small>Color split and scan lines</small></a></li>
+    <li><a href="pd-1/#look=1.HND.ATK.1BT.px2.con20.gam10.diffuse100.sq-GROW-800-500-0.zjuk"><span class="pic"><img class="dots" data-dots="160" data-fill src="site/img/maze.png" width="160" height="200" loading="lazy" alt=""></span><b>MAZE</b><small>Lines grow out of the edges</small></a></li>
+    <li><a href="pd-1/#look=1.STD.FS.ORC.px3.con15.gam10.diffuse100.mamt55.len1.play.mv-BOIL.zdn5"><span class="pic"><img class="dots" data-dots="107" data-fill src="site/img/cartoon.png" width="107" height="134" loading="lazy" alt=""></span><b>CARTOON</b><small>Moves. Wobbly, like hand-drawn</small></a></li>
+    <li><a href="pd-1/#look=1.RSO.HDT.PNK.px2.con10.gam10.cell8.angle45.mamt55.len4.play.mv-DRIFT.mv-CYCLE.zh9j"><span class="pic"><img class="dots" data-dots="160" data-fill src="site/img/lava.png" width="160" height="200" loading="lazy" alt=""></span><b>LAVA LAMP</b><small>Moves. Dots swirl, colors swap</small></a></li>
+  </ul>
+</section>
 
-<section class="pn" id="pn" tabindex="-1" aria-label="Controls"></section>
+<section class="moves" data-seam>
+  <video class="tour" data-film src="site/img/tour.mp4" poster="site/img/tour.jpg" width="564" height="1228" muted loop playsinline preload="none" aria-label="A 22 second tour of PD-1: changing dot styles, swapping to the pink cartridge, swirling and melting the picture, then making it loop. No sound."></video>
+  <div>
+    <h2>Hold a pad and the picture melts</h2>
+    <p>Nine squeeze pads bend it while you hold them. Swirl it, tear it, spill it. Let go and it springs back, or lock it there.</p>
+    <p>Nine loop moves keep it going without a seam. Save it as a GIF or a video.</p>
+    <div class="loop">
+      <video class="dots" data-film src="site/img/orbit.mp4" width="640" height="480" muted loop playsinline preload="none" aria-label="A dotted grey planet with four small moons circling it. No sound."></video>
+      <button class="key" type="button" id="hold" hidden>HOLD</button>
+    </div>
+  </div>
+</section>
 
-<section class="bk" id="bk" aria-label="Back of the device"></section>
-<section class="mn" id="mn" aria-label="Manual"></section>
+<section class="dare" data-seam>
+  <h2><span>Turn your Wi-Fi off.</span> <span>It still works.</span></h2>
+  <p id="dared" role="status">Open PD-1 once and it keeps a copy of itself on your device. Your photos never leave it. There's no account to make and nothing to install.</p>
+</section>
 
-<div class="ft" aria-hidden="true"><span class="ver">BASE · v1.0</span><span class="grille"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-</div>
+<section class="why4" data-seam>
+  <div class="bezel"><div class="strip" aria-hidden="true"><span>4 COLORS</span></div><div class="glass"><div class="zoom" data-dots="240" data-room="64" data-most="600"><img class="dots" src="site/img/eclipse.png" width="240" height="180" loading="lazy" alt="An eclipse glowing orange and purple over dark water, made of small square dots."></div></div></div>
+  <div>
+    <h2>This picture has four colors in it</h2>
+    <div class="ink4" aria-hidden="true"><i style="background:#1a0f24"></i><i style="background:#8a2f5d"></i><i style="background:#f0683a"></i><i style="background:#ffd27a"></i></div>
+    <p>The rest is your eyes filling in. That's dithering: faking lots of shades with only a few colors, by putting dots closer together or further apart.</p>
+    <p>Old computers and newspapers did it because they had to. PD-1 does it because it looks good.</p>
+    <button class="key" type="button" id="near" style="margin-top:26px">LOOK CLOSER</button>
+  </div>
+</section>
 
-<div class="ov" id="ovx" role="dialog" aria-modal="true" aria-label="Export"><div class="sheet">
- <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">OUTPUT</b><button class="k sm" data-a="close">CLOSE</button></div>
- <div class="row" id="kindr"><span class="lb">SAVE AS</span><div class="kr" id="kinds"></div></div>
- <div class="row" id="scaler"><span class="lb">SCALE</span><div class="kr" id="scales"></div></div>
- <div class="sz" id="sz"></div>
- <div class="pvw"><img id="xi" alt="Your dithered image"><video id="xv" muted loop playsinline hidden aria-label="Your video"></video></div>
- <p class="hint" id="xmsg" role="status">Tap SAVE PNG. If nothing saves where you are, press and hold the image, or use CLEAN VIEW and take a screenshot.</p>
- <div class="kr"><button class="k ac" data-a="dl" id="dlBtn">SAVE PNG</button><button class="k" data-a="clean" id="cvBtn">CLEAN VIEW</button></div>
- <div class="kr" style="margin-top:8px"><button class="k" data-a="share">SHARE LOOK</button></div>
-</div></div>
-<div class="ov cv" id="ovc" data-a="cleanx" role="button" tabindex="0" aria-label="Clean view of your picture. Press to go back"><img id="ci" alt="Your dithered image"><span>TAP TO EXIT</span></div>
-<div class="ov" id="ovl" role="dialog" aria-modal="true" aria-label="Share look"><div class="sheet">
- <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">SHARE LOOK</b><button class="k sm" data-a="close">CLOSE</button></div>
- <div class="lkb"><canvas id="lkc" aria-hidden="true"></canvas><b id="lkn"></b></div>
- <input class="word" id="lko" readonly>
- <div class="kr"><button class="k ac" data-a="lkcopy" id="lkcopy">COPY LINK</button><button class="k" data-a="lksend" id="lksend">SEND</button></div>
- <p class="hint" id="lkm" role="status"></p>
- <div class="dv">GOT ONE?</div>
- <div class="lkr"><input class="word" id="lki" placeholder="PASTE IT HERE" aria-label="Paste a link or code someone sent you" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="k" data-a="lkopen">OPEN</button></div>
-</div></div>
-<div class="ov" id="ovf" role="dialog" aria-modal="true" aria-label="Feedback"><div class="sheet">
- <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">FEEDBACK</b><button class="k sm" data-a="close">CLOSE</button></div>
- <p class="fbt">Three questions. Blunt is good.</p>
- <div class="dv">FILLED IN FOR YOU</div>
- <div class="lkb fbf" id="fbf"></div>
- <p class="hint" id="fbm" role="status"></p>
- <div class="kr"><a class="k ac" id="fbgo" target="_blank" rel="noopener">OPEN THE FORM</a></div>
-</div></div>
-<div class="ov" id="ovk" role="dialog" aria-modal="true" aria-label="Cartridges"><div class="sheet">
- <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">CARTRIDGES</b><button class="k sm" data-a="close">CLOSE</button></div>
- <div class="carts" id="carts"></div>
-</div></div>
+<section class="back">
+  <div class="note">
+    <h2>Why I made it</h2>
+    <p>I wanted to challenge myself to make a useful tool I could share with people. Something that was <em>mine</em>, from the ground up.</p>
+    <p>It started as a little dithering gizmo on Meta's Pocket app, and right there PocketDither was born. Tools like Dither Boy inspired me. I wanted something light, on my phone, for quick fun edits in a style I like.</p>
+    <p>Then I realized it was much more than a gizmo. It had soul. And, well, here we are.</p>
+    <p class="sign">Eli</p>
+  </div>
+  <div class="plate">
+    <h2>What's in the pocket</h2>
+    <dl>
+      <div><dt>dot styles</dt><dd>33</dd></div>
+      <div><dt>cartridges</dt><dd>7</dd></div>
+      <div><dt>color sets, plus your own</dt><dd>26</dd></div>
+      <div><dt>squeeze pads</dt><dd>9</dd></div>
+      <div><dt>loop moves</dt><dd>9</dd></div>
+      <div><dt>biggest picture it saves</dt><dd>4K</dd></div>
+    </dl>
+    <p>Tiny words not your thing? Flip the BIG switch on the back for bigger words, bigger keys and stronger colors. You can also use it with a keyboard.</p>
+  </div>
+</section>
 
-<div id="say" role="status"></div>
-
-<input type="file" id="fIn" accept="image/*" multiple style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
-<input type="file" id="fCam" accept="image/*" capture="environment" style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
-<input type="color" id="cpick" style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
-
-<!-- Order matters: each file uses the ones above it. ui.js starts the app. -->
-<script src="js/data.js"></script>
-<script src="js/helpers.js"></script>
-<script src="js/state.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/screen.js"></script>
-<script src="js/mix.js"></script>
-<script src="js/shuffle.js"></script>
-<script src="js/squeeze.js"></script>
-<script src="js/motion.js"></script>
-<script src="js/loopfile.js"></script>
-<script src="js/hub.js"></script>
-<script src="js/demo.js"></script>
-<script src="js/access.js"></script>
-<script src="js/share.js"></script>
-<script src="js/install.js"></script>
-<script src="js/feedback.js"></script>
-<script src="js/ui.js"></script>
-<script src="site/door.js"></script>
+<section class="end">
+  <h2>Go make some dots</h2>
+  <a class="key go" href="pd-1/">OPEN PD-1</a>
+  <div class="droid">
+    <p>An Android app is still to come. Google wants at least 12 people to test it for 14 days first. Want to be one?</p>
+    <a class="key" href="https://docs.google.com/forms/d/e/1FAIpQLSc_iMDfHyjwW2NZuVNfr-M-sShoniHuEackoU43MF5Kd5Y1Og/viewform">TEST IT ON ANDROID</a>
+  </div>
+</section>
+</main>
+<footer class="shell"><span class="lock" style="--r:-45deg;left:14px;bottom:14px"></span><span class="lock" style="--r:45deg;right:14px;bottom:14px"></span>
+  <span class="name">PocketDither PD-1</span><a href="./">Home</a><a href="pd-1/">Open PD-1</a><a href="logxrithm/">Who made it</a><a href="privacy/">Privacy</a><a href="https://logxrithm.com/" data-bridge="sand">Logxrithm</a>
+</footer>
+<script type="module" src="site/site.js?v=f54832d4"></script>
 <script type="module" src="site/bridge/bridge.js"></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+/// The evenly scattered pattern the grains are laid with.
+namespace sand
+
+/// Blue noise: the most evenly scattered way to switch on a square of dots, one at a time.
+/// Always fill the emptiest gap next, where nearby dots count for more. It looks like sand.
+pub fn sand(mut out: [u8], mut crowd: [f32], side: u64) {
+    let n = side * side
+    if side < 4 || out.len() != n || crowd.len() != n * 2 { return }
+    for y in 0..side {
+        for x in 0..side {
+            let ax = std.num.min(x, side - x).to_f32()
+            let ay = std.num.min(y, side - y).to_f32()
+            let d = (ax * ax + ay * ay) / 4.2
+            // A bell curve, near enough: (1 - d/16)^16.
+            let e = std.f32.clamp(1.0 - d / 16.0, 0.0, 1.0)
+            let e2 = e * e
+            let e4 = e2 * e2
+            let e8 = e4 * e4
+            crowd[n + y * side + x] = e8 * e8
+            crowd[y * side + x] = ((x * 7 + y * 13 + x * y * 5) % 31).to_f32() * 0.00001
+        }
+    }
+    for turn in 0..n {
+        let best = 0u64
+        let least = 1000000.0f32
+        for i in 0..n { if crowd[i] < least { least = crowd[i]; best = i } }
+        out[best] = (turn * 256 / n).to_u8()
+        let bx = best % side
+        let by = best / side
+        for y in 0..side {
+            let ry = (y + side - by) % side
+            for x in 0..side {
+                let rx = (x + side - bx) % side
+                crowd[y * side + x] += crowd[n + ry * side + rx]
+            }
+        }
+        crowd[best] += 1000000.0
+    }
+}
+
+@export("bridge_sand")
+pub fn bridge_sand(mut out: [u8], mut crowd: [f32], side: u32) { sand(mut out, mut crowd, side.to_u64()) }

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-hand="grid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PocketDither PD-1</title>
+<meta name="claude:search" content="A pocket dithering machine styled like a matte retro handheld with raised keys, slot faders and an LCD screen. Load photos or use the built-in test card, pick from 33 dithering, ordered, halftone, pattern, glitch and text-art styles, tune tone and palettes, shuffle looks with guard rails, swap cartridge colorways and export crisp PNGs. Also known as a dither tool, halftone generator, 1-bit photo filter or pixel art converter.">
+<meta name="description" content="A pocket machine that turns your photos into dots. Free, and your photos stay on your device.">
+<!-- the card chats and social apps show when someone sends the link -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketDither PD-1">
+<meta property="og:title" content="PocketDither PD-1">
+<meta property="og:description" content="A pocket machine that turns your photos into dots. Free, and your photos stay on your device.">
+<meta property="og:url" content="https://pocketdither.com/">
+<meta property="og:image" content="https://pocketdither.com/site/img/link-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PD-1, a grey pocket machine that turns photos into dots">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PD-1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="site/door.css">
+</head>
+<body>
+
+<div id="dev">
+<span class="fs" style="--r:45deg;left:12px;top:12px"></span><span class="fs" style="--r:-45deg;right:12px;top:12px"></span><span class="fs" style="--r:-45deg;left:12px;bottom:12px"></span><span class="fs" style="--r:45deg;right:12px;bottom:12px"></span>
+
+<header class="hd">
+ <div class="tt" data-i="PD-1|Your pocket dithering machine. Everything you change shows on the screen right away."><b>PD-1</b><small>POCKETDITHER</small></div>
+ <button class="k sq" id="bU" data-a="undo" aria-label="Undo" data-i="UNDO|Takes back your last change."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+ <button class="k sq" id="bR" data-a="redo" aria-label="Redo" data-i="REDO|Brings back what you undid."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+ <span class="gap"></span>
+ <button class="k sq" id="bI" data-a="info" aria-label="Info mode" data-i="INFO|The magic key. While it glows, touch anything and PD-1 explains it."><b style="font-size:17px">?</b></button>
+ <button class="k sq" id="bS" data-a="snd" aria-label="Sound" data-i="SOUND|Turns the clicky sounds on or off."><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="15" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="15" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/><circle cx="15" cy="15" r="1.7"/></svg></button>
+ <button class="k sq" id="bH" data-a="hub" aria-label="Turn PD-1 over: news, switches, manual" data-i="HUB|Flips PD-1 over. News, switches, the manual and FEEDBACK are on the back."><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+</header>
+
+<section class="bz">
+ <div class="bl"><span class="led" id="led"></span><i></i><span>DITHER MATRIX</span><em></em></div>
+ <div class="lw" id="lw" data-i="SCREEN|Your dithered picture. Hold the half-moon key to peek at the original."><canvas id="scr" width="8" height="8" role="img" aria-label="Dithered picture"></canvas><div id="ib" aria-hidden="true"></div><div id="sm" aria-hidden="true"></div><canvas id="lp" aria-hidden="true"></canvas></div>
+</section>
+
+<section class="tr">
+ <button class="tk" id="cartBtn" data-a="carts" aria-label="Cartridges" data-i="CARTRIDGE|Swap cartridges. New colors, new vibe, same tools."><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="24" height="14" rx="2"/><circle class="rl" cx="8.5" cy="7.5" r="2.6"/><circle class="rl" cx="17.5" cy="7.5" r="2.6"/><path d="M11 7.5h4"/></svg><span id="cartCode">STD</span></button>
+ <div class="il" id="il" data-i="STATUS|Shows the style, dot size, palette and effects in use.">ATK · 2PX
+TCD</div>
+ <button class="tk ic" id="ab" aria-label="Hold to see original" data-i="ORIGINAL|Hold this to peek at your original photo while dithering."><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5a7.5 7.5 0 010 15z" fill="currentColor"/></svg></button>
+ <button class="tk ic" data-a="focus" aria-label="Focus mode" data-i="FOCUS|Big picture mode. Tap again to bring the controls back."><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button>
+ <button class="k ac" data-a="export" data-i="EXPORT|Makes the final picture so you can save it.">EXPORT</button>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+<section class="pn" id="pn" tabindex="-1" aria-label="Controls"></section>
+
+<section class="bk" id="bk" aria-label="Back of the device"></section>
+<section class="mn" id="mn" aria-label="Manual"></section>
+
+<div class="ft" aria-hidden="true"><span class="ver">BASE · v1.0</span><span class="grille"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+</div>
+
+<div class="ov" id="ovx" role="dialog" aria-modal="true" aria-label="Export"><div class="sheet">
+ <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">OUTPUT</b><button class="k sm" data-a="close">CLOSE</button></div>
+ <div class="row" id="kindr"><span class="lb">SAVE AS</span><div class="kr" id="kinds"></div></div>
+ <div class="row" id="scaler"><span class="lb">SCALE</span><div class="kr" id="scales"></div></div>
+ <div class="sz" id="sz"></div>
+ <div class="pvw"><img id="xi" alt="Your dithered image"><video id="xv" muted loop playsinline hidden aria-label="Your video"></video></div>
+ <p class="hint" id="xmsg" role="status">Tap SAVE PNG. If nothing saves where you are, press and hold the image, or use CLEAN VIEW and take a screenshot.</p>
+ <div class="kr"><button class="k ac" data-a="dl" id="dlBtn">SAVE PNG</button><button class="k" data-a="clean" id="cvBtn">CLEAN VIEW</button></div>
+ <div class="kr" style="margin-top:8px"><button class="k" data-a="share">SHARE LOOK</button></div>
+</div></div>
+<div class="ov cv" id="ovc" data-a="cleanx" role="button" tabindex="0" aria-label="Clean view of your picture. Press to go back"><img id="ci" alt="Your dithered image"><span>TAP TO EXIT</span></div>
+<div class="ov" id="ovl" role="dialog" aria-modal="true" aria-label="Share look"><div class="sheet">
+ <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">SHARE LOOK</b><button class="k sm" data-a="close">CLOSE</button></div>
+ <div class="lkb"><canvas id="lkc" aria-hidden="true"></canvas><b id="lkn"></b></div>
+ <input class="word" id="lko" readonly>
+ <div class="kr"><button class="k ac" data-a="lkcopy" id="lkcopy">COPY LINK</button><button class="k" data-a="lksend" id="lksend">SEND</button></div>
+ <p class="hint" id="lkm" role="status"></p>
+ <div class="dv">GOT ONE?</div>
+ <div class="lkr"><input class="word" id="lki" placeholder="PASTE IT HERE" aria-label="Paste a link or code someone sent you" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="k" data-a="lkopen">OPEN</button></div>
+</div></div>
+<div class="ov" id="ovf" role="dialog" aria-modal="true" aria-label="Feedback"><div class="sheet">
+ <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">FEEDBACK</b><button class="k sm" data-a="close">CLOSE</button></div>
+ <p class="fbt">Three questions. Blunt is good.</p>
+ <div class="dv">FILLED IN FOR YOU</div>
+ <div class="lkb fbf" id="fbf"></div>
+ <p class="hint" id="fbm" role="status"></p>
+ <div class="kr"><a class="k ac" id="fbgo" target="_blank" rel="noopener">OPEN THE FORM</a></div>
+</div></div>
+<div class="ov" id="ovk" role="dialog" aria-modal="true" aria-label="Cartridges"><div class="sheet">
+ <div class="hr"><b class="st" style="color:var(--ink);font-size:13px">CARTRIDGES</b><button class="k sm" data-a="close">CLOSE</button></div>
+ <div class="carts" id="carts"></div>
+</div></div>
+
+<div id="say" role="status"></div>
+
+<input type="file" id="fIn" accept="image/*" multiple style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
+<input type="file" id="fCam" accept="image/*" capture="environment" style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
+<input type="color" id="cpick" style="position:fixed;left:-200px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">
+
+<!-- Order matters: each file uses the ones above it. ui.js starts the app. -->
+<script src="js/data.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/screen.js"></script>
+<script src="js/mix.js"></script>
+<script src="js/shuffle.js"></script>
+<script src="js/squeeze.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/loopfile.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/access.js"></script>
+<script src="js/share.js"></script>
+<script src="js/install.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/ui.js"></script>
+<script src="site/door.js"></script>
+<script type="module" src="site/bridge/bridge.js"></script>
+</body>
+</html>

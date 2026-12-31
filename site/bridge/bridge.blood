@@ -1,0 +1,534 @@
+/// Bridge: one engine, two sites.
+///
+/// `pour` is a sheet of thick paint running down the screen. Leave one site and its front edge comes down over the
+/// page. Arrive at the other and its back edge runs off the bottom. It's the same sheet, so it feels like one move,
+/// even though the two sites live at different addresses and can't touch each other.
+///
+/// Logxrithm lays its dots like sand, with the whole rainbow at the wet edge. PD-1 lays them on a strict grid,
+/// with one ink. Rhythm and logic.
+namespace bridge
+
+priv const SIDE: u64 = 64     // the sand pattern is 64 dots square and repeats without a seam
+
+@inline
+priv fn ease(v: f32) -> f32 { let t = std.f32.clamp(v, 0.0, 1.0); t * t * (3.0 - 2.0 * t) }
+
+/// The same number every time for the same spot, but no pattern you could see.
+priv fn chance(x: u64, seed: u64) -> f32 {
+    let n = (x * 7919 + seed * 1299709 + 13) % 2147483647
+    n = n * 48271 % 2147483647
+    n = n * 48271 % 2147483647
+    (n % 65536).to_f32() / 65536.0
+}
+
+/// Smooth bumps along a line, about `wide` dots apart.
+priv fn bumps(x: u64, wide: u64, seed: u64) -> f32 {
+    let at = x / wide
+    let a = chance(at, seed)
+    a + (chance(at + 1, seed) - a) * ease((x % wide).to_f32() / wide.to_f32())
+}
+
+/// Where the sheet itself has got to, leaving out its drips.
+pub fn sheet(w: u64, h: u64, t: f32) -> f32 {
+    let gap = std.num.max(w / 13, 13).to_f32()
+    0.0 - gap + (h.to_f32() + gap * 1.1) * t * (0.35 + 0.65 * t)
+}
+
+/// How far down the sheet's edge has come in this column, in dots from the top of the screen.
+///
+/// The sheet comes down slowly and its drips run ahead of it. Each drip has a round nose, straight sides, and a
+/// soft curve where it leaves the sheet. At `t` 0 nothing shows yet. At 1 everything is covered.
+pub fn front(x: u64, w: u64, h: u64, t: f32, seed: u64) -> f32 {
+    let room = std.num.max(w / 13, 13)          // one drip to each stretch of this many dots
+    let gap = room.to_f32()
+    let tall = h.to_f32()
+    let base = sheet(w, h, t)
+    let ahead = ease(t * 1.5) * tall
+    let at = x / room
+    let low = base
+    for k in 0..3u64 {
+        if at + k < 1 { continue }
+        let i = at + k - 1
+        let middle = (i.to_f32() + 0.3 + 0.4 * chance(i, seed)) * gap
+        let fat = gap * (0.13 + 0.2 * chance(i, seed + 1))
+        let luck = chance(i, seed + 2)
+        let long = ahead * (0.05 + 0.5 * luck * luck)
+        let off = (x.to_f32() + 0.5 - middle).abs()
+        let curve = std.num.min(gap * 0.26, long)
+        if off < fat {
+            low = std.num.max(low, base + long + std.f32.sqrt(fat * fat - off * off))
+        } else if off < fat + curve {
+            let in = fat + curve - off
+            low = std.num.max(low, base + curve - std.f32.sqrt(std.num.max(curve * curve - in * in, 0.0)))
+        }
+    }
+    low
+}
+
+/// When this dot switches on: 0 first, 1 last. `grid` 1 is Bayer's square, 0 is sand.
+@inline
+priv fn order(dots: [u8], x: u64, y: u64, grid: u32) -> f32 {
+    if grid == 1 {
+        let v = 0u64
+        let a = x
+        let b = y
+        for _ in 0..2 {
+            v = v * 4 + (((a % 2) + (b % 2)) % 2) * 2 + b % 2
+            a = a / 2
+            b = b / 2
+        }
+        return (v.to_f32() + 0.5) / 16.0
+    }
+    (dots[(y % SIDE) * SIDE + x % SIDE].to_f32() + 0.5) / 256.0
+}
+
+@inline
+priv fn put(mut pixels: [u8], o: u64, r: f32, g: f32, b: f32) {
+    pixels[o] = std.f32.clamp(r, 0.0, 255.0).to_u8()
+    pixels[o + 1] = std.f32.clamp(g, 0.0, 255.0).to_u8()
+    pixels[o + 2] = std.f32.clamp(b, 0.0, 255.0).to_u8()
+    pixels[o + 3] = 255u8
+}
+
+/// One color of the rainbow at the wet edge. Each comes on at a slightly different depth.
+@inline
+priv fn band(v: f32, from: f32) -> f32 { ease((v - from) * 6.0) * ease((from + 0.42 - v) * 6.0) * 0.8 }
+
+/// One frame of the pour. `t` runs 0 to 1 while leaving and 1 to 2 while arriving.
+///
+/// It leaves in the colors of the site you're on: that paint, that wet edge, that way of laying dots. As it falls,
+/// the paint further up turns, dot by dot, into the next site's. By `t` 1 nothing of the old one is left.
+///
+/// `grid` is how the site you're on lays its dots while leaving, and how the new one does while arriving.
+/// `paint` and `ink` are that same site's sheet and edge. `next` is the paint it's turning into. All 0xRRGGBB.
+pub fn pour(mut pixels: [u8], dots: [u8], w: u64, h: u64, t: f32, seed: u64, grid: u32, paint: u32, ink: u32, next: u32) {
+    if pixels.len() != w * h * 4 || dots.len() != SIDE * SIDE || w < 8 || h < 8 { return }
+    let pr = (paint / 65536 % 256).to_f32()
+    let pg = (paint / 256 % 256).to_f32()
+    let pb = (paint % 256).to_f32()
+    let ir = (ink / 65536 % 256).to_f32()
+    let ig = (ink / 256 % 256).to_f32()
+    let ib = (ink % 256).to_f32()
+    let nr = (next / 65536 % 256).to_f32()
+    let ng = (next / 256 % 256).to_f32()
+    let nb = (next % 256).to_f32()
+    let tall = h.to_f32()
+    let wet = if grid == 1 { 0.1f32 } else { 0.13f32 }
+    let leaving = t < 1.0
+    let late = ease((t - 0.62) / 0.36)               // the last of the old paint goes, wherever it is
+    let down = sheet(w, h, t)
+    // Every column's edge first, so a drip can tell where its own sides are.
+    let edges = Vec.filled<f32>(w, 0.0)
+    for x in 0..w { edges[x] = if leaving { front(x, w, h, t, seed) } else { front(x, w, h, t - 1.0, seed + 31) } }
+    for x in 0..w {
+        let low = if leaving { edges[x] } else { tall * 4.0 }
+        let high = if t > 1.0 { edges[x] } else { 0.0 - tall * 4.0 }
+        // The nearest bare spot to the left or right: above this line the paint has company, below it's a side.
+        let by1 = edges[if x > 0 { x - 1 } else { x }]
+        let by2 = edges[if x + 1 < w { x + 1 } else { x }]
+        let by3 = edges[if x > 1 { x - 2 } else { x }]
+        let by4 = edges[if x + 2 < w { x + 2 } else { x }]
+        let near = if leaving { std.num.min(by1, by2) } else { std.num.max(by1, by2) }
+        let far = if leaving { std.num.min(by3, by4) } else { std.num.max(by3, by4) }
+        let drift = (bumps(x, std.num.max(w / 9, 8), seed + 50) - 0.5) * tall * 0.16
+        for y in 0..h {
+            let o = (y * w + x) * 4
+            let v = y.to_f32() + 0.5
+            if v > low || v < high { pixels[o + 3] = 0u8; continue }
+            let edge = std.num.min(low - v, v - high) / (tall * wet)      // 0 at the edge, 1 where it's plain paint
+            if t != 1.0 {
+                let side1 = if leaving { v > near } else { v < near }
+                let side2 = if leaving { v > far } else { v < far }
+                if side1 { edge = std.num.min(edge, 0.05) } else if side2 { edge = std.num.min(edge, if grid == 1 { 0.5f32 } else { 0.2f32 }) }
+            }
+            let turn = order(dots, x, y, grid)
+            let r = pr
+            let g = pg
+            let b = pb
+            if leaving {
+                // Older paint is higher up, and has had longer to change.
+                let changed = std.num.max(ease(((down - v + drift) / tall - 0.12) / 0.4), late)
+                if changed > turn { r = nr; g = ng; b = nb }
+            }
+            if t == 1.0 { r = nr; g = ng; b = nb }
+            if edge < 1.0 {
+                if grid == 1 {
+                    // One ink: solid at the lip, thinning into the paint.
+                    if edge < 0.1 || turn > ease(edge) { r = ir; g = ig; b = ib }
+                } else {
+                    let lip = ease((0.12 - edge) * 9.0)
+                    if band(edge, 0.0) + band(edge, 0.52) * 0.7 + lip > turn { r = 255.0 }
+                    if band(edge, 0.13) + lip > turn { g = 255.0 }
+                    if band(edge, 0.27) + lip > turn { b = 255.0 }
+                }
+            }
+            put(mut pixels, o, r, g, b)
+        }
+    }
+}
+
+/// Where two colors meet on a page: one turns into the other, dot by dot.
+/// The dots are the upper color, thinning out on their way down, and hang a little lower in some places.
+pub fn seam(mut pixels: [u8], dots: [u8], w: u64, h: u64, seed: u64, grid: u32, color: u32) {
+    if pixels.len() != w * h * 4 || dots.len() != SIDE * SIDE || h < 2 { return }
+    let r = (color / 65536 % 256).to_f32()
+    let g = (color / 256 % 256).to_f32()
+    let b = (color % 256).to_f32()
+    for y in 0..h {
+        for x in 0..w {
+            let o = (y * w + x) * 4
+            let sag = if grid == 1 { 1.0f32 } else { 0.55 + 0.75 * bumps(x, 46, seed) }
+            let v = 1.0 - (y.to_f32() + 0.5) / (h.to_f32() * sag)
+            if v > order(dots, x, y, grid) { put(mut pixels, o, r, g, b) } else { pixels[o + 3] = 0u8 }
+        }
+    }
+}
+
+/// Joins two shapes with a soft neck, the way liquid does. Both are depths: above 0 is inside.
+@inline
+priv fn join(a: f32, b: f32, soft: f32) -> f32 {
+    let k = std.num.max(soft - (a - b).abs(), 0.0) / soft
+    std.num.max(a, b) + k * k * soft * 0.25
+}
+
+/// A soft bright line at one depth.
+@inline
+priv fn arc(v: f32, at: f32) -> f32 { let d = 1.0 - (v - at).abs() * 3.4; if d > 0.0 { d * d * (3.0 - 2.0 * d) } else { 0.0 } }
+
+/// Five shades, with the dots faking the ones in between.
+@inline
+priv fn tone(v: f32, turn: f32) -> f32 { 10.0 + (std.f32.clamp(v, 0.0, 1.0) * 4.0 + turn).to_u32().to_f32() * 61.25 }
+
+/// Iridescence: pink, tangerine, gold, mint, sky, violet and round again. No dark stops, so no color weighs more than
+/// the others. `t` goes round once for every 1.0.
+priv fn film(t: f32) -> (f32, f32, f32) {
+    let at = (t - std.f32.floor(t)) * 6.0
+    let f = at - std.f32.floor(at)
+    if at < 1.0 { return (1.0, 0.3 + 0.3 * f, 0.68 - 0.4 * f) }
+    if at < 2.0 { return (1.0, 0.6 + 0.3 * f, 0.28 + 0.04 * f) }
+    if at < 3.0 { return (1.0 - 0.72 * f, 0.9 + 0.1 * f, 0.32 + 0.36 * f) }
+    if at < 4.0 { return (0.28 - 0.02 * f, 1.0 - 0.16 * f, 0.68 + 0.32 * f) }
+    if at < 5.0 { return (0.26 + 0.4 * f, 0.84 - 0.36 * f, 1.0) }
+    (0.66 + 0.34 * f, 0.48 - 0.18 * f, 1.0 - 0.32 * f)
+}
+
+/// The light at the edge of the glass, from 0 at the very edge to 1 where it's plain black. It depends only on the
+/// place, so the frame holds still and only the drips move.
+///
+/// `look` 0 is clean: a thin white lip, then a gradient that fades into the black. 1 is pearl: mostly white light, with the
+/// colors breathing through it. 2 is prism: hard bright bands, one color after another, like light through a cut edge.
+priv fn glass(edge: f32, u: f32, v: f32, look: u32) -> (f32, f32, f32) {
+    let along = u * 0.0062 + v * 0.0078 + 0.04 * std.f32.sin(u * 0.05 - v * 0.035)
+    if look == 1 {
+        let c = film(along * 1.3 + edge * 0.5)
+        let glow = 1.0 - ease(edge)
+        let white = ease((0.3 - edge) * 4.5) + 0.35 * glow * (0.5 + 0.5 * std.f32.sin(u * 0.07 + v * 0.1))
+        return (c.0 * glow * 0.8 + white, c.1 * glow * 0.8 + white, c.2 * glow * 0.8 + white)
+    }
+    if look == 2 {
+        let c = film(along + edge * 1.15)
+        let on = if edge < 0.12 { 1.0 } else { ease((1.0 - edge) * 2.4) }
+        let white = if edge < 0.13 { 1.0f32 } else { 0.0f32 }
+        return (c.0 * on + white, c.1 * on + white, c.2 * on + white)
+    }
+    let c = film(along * 1.15 + edge * 0.22)
+    let glow = 1.0 - ease((edge - 0.1) / 0.9)
+    let white = ease((0.17 - edge) * 9.0)
+    (c.0 * glow + white, c.1 * glow + white, c.2 * glow + white)
+}
+
+/// A sheet of paint that hangs: a menu, or the mark under a word.
+///
+/// It comes down `reach` dots as `open` goes from 0 to 1. Its drips never quite stop. Each one stretches, lets go of a
+/// drop and pulls back up, all in its own time. `room` is how many dots each drip gets to itself, `side` is the gap left
+/// and right, `rim` how wide the wet edge is. `time` is in seconds.
+pub fn curtain(mut pixels: [u8], dots: [u8], w: u64, h: u64, reach: f32, open: f32, time: f32, seed: u64, room: u64, side: f32, rim: f32, grid: u32, paint: u32, ink: u32, look: u32) {
+    if pixels.len() != w * h * 4 || dots.len() != SIDE * SIDE || w < 8 || h < 4 || room < 4 { return }
+    let pr = (paint / 65536 % 256).to_f32()
+    let pg = (paint / 256 % 256).to_f32()
+    let pb = (paint % 256).to_f32()
+    let ir = (ink / 65536 % 256).to_f32()
+    let ig = (ink / 256 % 256).to_f32()
+    let ib = (ink % 256).to_f32()
+    let gap = room.to_f32()
+    let wide = w.to_f32()
+    let base = reach * ease(open)
+    let below = h.to_f32() - reach                     // how much room there is to hang into
+    let count = w / room + 1
+    // Every drip for this moment: middle, half width, tip, and its falling drop.
+    let drips = Vec.filled<f32>(count * 5, 0.0)
+    for i in 0..count {
+        let fat = std.num.min(gap * (0.12 + 0.17 * chance(i, seed + 1)), below * 0.3)
+        let middle = std.f32.clamp((i.to_f32() + 0.25 + 0.5 * chance(i, seed)) * gap, side + fat + 1.0, wide - side - fat - 1.0)
+        let slow = 5.0 + 7.0 * chance(i, seed + 2)
+        let at = time / slow + chance(i, seed + 3)
+        let turn = at.to_u64()
+        let part = at - turn.to_f32()
+        let short = below * (0.1 + 0.14 * chance(i, seed + 4))
+        let long = below * (0.3 + 0.3 * chance(i * 31 + turn, seed + 5))
+        // Three quarters of the time it stretches. Then it snaps, and the rest is drawn back up.
+        let tip = if part < 0.74 { let p = part / 0.74; short + (long - short) * p * p } else { short + (long - short) * (1.0 - ease((part - 0.74) / 0.12)) * 0.7 }
+        drips[i * 5] = middle
+        drips[i * 5 + 1] = fat
+        drips[i * 5 + 2] = tip * ease(open * 1.4 - 0.2)
+        let since = (part - 0.74) * slow
+        drips[i * 5 + 3] = if part >= 0.74 && open > 0.99 { base + long + since * since * below * 3.2 } else { 0.0 - 1000.0 }
+        drips[i * 5 + 4] = fat * 0.78
+    }
+    let soft = std.num.max(gap * 0.2, 2.0)
+    for y in 0..h {
+        let v = y.to_f32() + 0.5
+        for x in 0..w {
+            let o = (y * w + x) * 4
+            let u = x.to_f32() + 0.5
+            let deep = std.num.min(std.num.min(u - side, wide - side - u), base - v)
+            let i = x / room
+            let from = if i > 0 { i - 1 } else { 0 }
+            for k in from..std.num.min(i + 2, count) {
+                let dx = u - drips[k * 5]
+                let fat = drips[k * 5 + 1]
+                let tip = drips[k * 5 + 2]
+                let past = std.num.max(v - base - tip, 0.0)
+                // Thinner in the middle, round at the end.
+                let along = std.f32.clamp((v - base) / std.num.max(tip, 1.0), 0.0, 1.0)
+                let slim = fat * (1.0 - 0.45 * ease(along * 1.6) * std.f32.clamp(tip / below * 2.2, 0.0, 1.0) * (1.0 - ease(along * 4.0 - 3.0)))
+                if v > base - fat * 2.0 { deep = join(deep, slim - std.f32.sqrt(dx * dx + past * past), soft) }
+                let drop = v - drips[k * 5 + 3]
+                let tall = if drop < 0.0 { drop * 0.62 } else { drop }     // a drop is longer behind than in front
+                deep = std.num.max(deep, drips[k * 5 + 4] - std.f32.sqrt(dx * dx + tall * tall))
+            }
+            if deep <= 0.0 || base < 0.5 { pixels[o + 3] = 0u8; continue }
+            let edge = deep / rim
+            let turn = order(dots, x, y, grid)
+            let r = pr
+            let g = pg
+            let b = pb
+            if edge < 1.0 {
+                if grid == 1 { if edge < 0.25 || turn > ease(edge) { r = ir; g = ig; b = ib } } else {
+                    let c = glass(edge, u, v, look)
+                    r = tone(c.0, turn)
+                    g = tone(c.1, turn)
+                    b = tone(c.2, turn)
+                }
+            }
+            put(mut pixels, o, r, g, b)
+        }
+    }
+}
+
+/// Wax that ran down a side and set: it swells slowly on the way down, then tucks back in.
+priv fn sag(v: f32, every: f32, seed: u64) -> f32 {
+    let at = std.num.max(v, 0.0) / every + chance(3, seed)
+    let i = at.to_u64()
+    let t = at - i.to_f32()
+    let much = 0.35 + 0.65 * chance(i, seed + 9)
+    much * (if t < 0.72 { ease(t / 0.72) } else { 1.0 - ease((t - 0.72) / 0.28) })
+}
+
+/// How deep a spot is inside a box with round corners, straight from its middle. Above 0 is inside.
+@inline
+priv fn cushion(dx: f32, dy: f32, half_w: f32, half_h: f32, round: f32) -> f32 {
+    let r = std.num.min(round, std.num.min(half_w, half_h))
+    let qx = dx.abs() - half_w + r
+    let qy = dy.abs() - half_h + r
+    let ox = std.num.max(qx, 0.0)
+    let oy = std.num.max(qy, 0.0)
+    r - std.f32.sqrt(ox * ox + oy * oy) - std.num.min(std.num.max(qx, qy), 0.0)
+}
+
+/// A menu that pours out of its own word. A neck comes down, swells into a pool and hangs there, dripping.
+///
+/// `neck` is where the word is and `neck_w` how wide. The pool starts `drop` dots down and ends at `reach`. `side` is the
+/// room left and right for the sides to bulge into. The pool holds still. Only the drips move.
+pub fn pool(mut pixels: [u8], dots: [u8], w: u64, h: u64, reach: f32, drop: f32, neck: f32, neck_w: f32, open: f32, time: f32, seed: u64, room: u64, side: f32, rim: f32, paint: u32, look: u32) {
+    if pixels.len() != w * h * 4 || dots.len() != SIDE * SIDE || w < 8 || h < 4 || room < 4 { return }
+    let pr = (paint / 65536 % 256).to_f32()
+    let pg = (paint / 256 % 256).to_f32()
+    let pb = (paint % 256).to_f32()
+    let gap = room.to_f32()
+    let wide = w.to_f32()
+    let base = reach * ease(open)
+    let below = h.to_f32() - reach
+    // It comes down as a drop and widens as it goes.
+    let grown = ease(open * 1.25 - 0.1)
+    let half_w = neck_w * 0.5 + (wide * 0.5 - side - neck_w * 0.5) * grown
+    let middle_x = neck + (wide * 0.5 - neck) * grown
+    let top = std.num.min(drop, base * 0.5)
+    let half_h = std.num.max((base - top) * 0.5, 0.5)
+    let middle_y = top + half_h
+    let round = 30.0f32
+    let start = side + 15.0
+    let count = ((wide - start * 2.0) / gap).to_u64() + 1
+    let each = (wide - start * 2.0) / count.to_f32()
+    let drips = Vec.filled<f32>(count * 6, 0.0)
+    for i in 0..count {
+        let big = chance(i, seed + 1)
+        let fat = gap * (0.09 + 0.2 * big * big)
+        let x = start + (i.to_f32() + 0.22 + 0.56 * chance(i, seed)) * each
+        let slow = 6.0 + 7.0 * chance(i, seed + 2)
+        let at = time / slow + chance(i, seed + 3)
+        let turn = at.to_u64()
+        let part = at - turn.to_f32()
+        let short = below * (0.08 + 0.22 * chance(i, seed + 4))
+        let long = std.num.min(short + below * (0.16 + 0.26 * chance(i * 31 + turn, seed + 5)), below * 0.66)
+        let tip = if part < 0.74 { let p = part / 0.74; short + (long - short) * p * p } else { short + (long - short) * (1.0 - ease((part - 0.74) / 0.12)) * 0.7 }
+        // Where the pool's own underside is here: lower in the middle, and never level.
+        let from = (x - middle_x) / half_w
+        let bend = ((bumps(x.to_u64(), 34, seed + 60) - 0.6) * 9.0 - from * from * 2.0) * grown
+        let corner = std.num.max(from.abs() * half_w - half_w + round, 0.0)
+        let under = base + bend - (round - std.f32.sqrt(std.num.max(round * round - corner * corner, 0.0))) * 0.85
+        drips[i * 6] = x
+        drips[i * 6 + 1] = fat
+        drips[i * 6 + 2] = tip * ease(open * 1.4 - 0.2)
+        let since = (part - 0.74) * slow
+        drips[i * 6 + 3] = if part >= 0.74 && open > 0.99 { under + long + since * since * below * 3.2 } else { 0.0 - 1000.0 }
+        drips[i * 6 + 4] = under
+        drips[i * 6 + 5] = if from.abs() < 1.0 { 1.0 } else { 0.0 }
+    }
+    let soft = gap * 0.42
+    for y in 0..h {
+        let v = y.to_f32() + 0.5
+        let left = sag(v - top, 41.0, seed + 20) * 7.0 * grown
+        let right = sag(v - top, 47.0, seed + 40) * 7.0 * grown
+        // The neck has a waist.
+        let thin = neck_w * 0.5 - 3.0 * ease(v / std.num.max(top, 1.0) * 1.2)
+        for x in 0..w {
+            let o = (y * w + x) * 4
+            let u = x.to_f32() + 0.5
+            let across = (u - middle_x) / half_w
+            let bend = ((bumps(x, 34, seed + 60) - 0.6) * 9.0 - across * across * 2.0) * grown
+            // Shoulders: the further from the neck, the further it has slid down.
+            let away = std.f32.clamp(((u - neck).abs() - neck_w * 0.4) / (wide * 0.62), 0.0, 1.0)
+            let slump = (away * 13.0 + bumps(x, 27, seed + 70) * 3.0) * grown * (1.0 - ease((v - top) / (half_h * 1.1)))
+            // The sides bulge outward and the underside waves, by bending the space the cushion sits in.
+            let dx = u - middle_x
+            let bulge = if dx < 0.0 { left } else { right }
+            let low = ease((v - middle_y) / half_h)
+            let deep = cushion(dx, v - middle_y - bend * low - slump, half_w - 3.0 * grown + bulge * ease(dx.abs() / half_w * 2.0 - 0.8), half_h, round)
+            if v < top + 40.0 { deep = join(deep, std.num.min(thin - (u - neck).abs(), top + 34.0 - v), 16.0) }
+            if v > base - round * 1.6 {
+                for k in 0..count {
+                    if drips[k * 6 + 5] == 0.0 || (u - drips[k * 6]).abs() > drips[k * 6 + 1] + soft + 14.0 { continue }
+                    let ddx = u - drips[k * 6]
+                    let fat = drips[k * 6 + 1]
+                    let tip = drips[k * 6 + 2]
+                    let under = drips[k * 6 + 4]
+                    let past = std.num.max(std.num.max(v - under - tip, under - 5.0 - v), 0.0)
+                    let along = std.f32.clamp((v - under) / std.num.max(tip, 1.0), 0.0, 1.0)
+                    let slim = fat * (1.0 - 0.42 * ease(along * 1.6) * std.f32.clamp(tip / below * 2.2, 0.0, 1.0) * (1.0 - ease(along * 4.0 - 3.0)))
+                    deep = join(deep, slim - std.f32.sqrt(ddx * ddx + past * past), soft)
+                    let fall = v - drips[k * 6 + 3]
+                    let tall = if fall < 0.0 { fall * 0.62 } else { fall }
+                    deep = std.num.max(deep, fat * 0.78 - std.f32.sqrt(ddx * ddx + tall * tall))
+                }
+            }
+            if deep <= 0.0 || base < 0.5 { pixels[o + 3] = 0u8; continue }
+            let edge = deep / rim
+            let r = pr
+            let g = pg
+            let b = pb
+            if edge < 1.0 { let turn = order(dots, x, y, 0u32); let c = glass(edge, u, v, look); r = tone(c.0, turn); g = tone(c.1, turn); b = tone(c.2, turn) }
+            put(mut pixels, o, r, g, b)
+        }
+    }
+}
+
+@export("bridge_pool")
+pub fn bridge_pool(mut pixels: [u8], dots: [u8], w: u32, h: u32, reach: f32, drop: f32, neck: f32, neck_w: f32, open: f32, time: f32, seed: u32, room: u32, side: f32, rim: f32, paint: u32, look: u32) {
+    pool(mut pixels, dots, w.to_u64(), h.to_u64(), reach, drop, neck, neck_w, open, time, seed.to_u64(), room.to_u64(), side, rim, paint, look)
+}
+
+@export("bridge_curtain")
+pub fn bridge_curtain(mut pixels: [u8], dots: [u8], w: u32, h: u32, reach: f32, open: f32, time: f32, seed: u32, room: u32, side: f32, rim: f32, grid: u32, paint: u32, ink: u32, look: u32) {
+    curtain(mut pixels, dots, w.to_u64(), h.to_u64(), reach, open, time, seed.to_u64(), room.to_u64(), side, rim, grid, paint, ink, look)
+}
+
+@export("bridge_pour")
+pub fn bridge_pour(mut pixels: [u8], dots: [u8], w: u32, h: u32, t: f32, seed: u32, grid: u32, paint: u32, ink: u32, next: u32) {
+    pour(mut pixels, dots, w.to_u64(), h.to_u64(), t, seed.to_u64(), grid, paint, ink, next)
+}
+
+@export("bridge_seam")
+pub fn bridge_seam(mut pixels: [u8], dots: [u8], w: u32, h: u32, seed: u32, grid: u32, color: u32) {
+    seam(mut pixels, dots, w.to_u64(), h.to_u64(), seed.to_u64(), grid, color)
+}
+
+/// Keeps everything a page calls in the finished file.
+@export("bridge_root")
+pub fn root() -> u32 {
+    let pixels = Vec.filled<u8>(256, 0u8)
+    let dots = Vec.filled<u8>(4096, 0u8)
+    let crowd = Vec.filled<f32>(32, 0.0)
+    let few = Vec.filled<u8>(16, 0u8)
+    sand.bridge_sand(mut few, mut crowd, 4u32)
+    bridge_pour(mut pixels, dots, 8u32, 8u32, 0.5, 1u32, 0u32, 0u32, 0u32, 0u32)
+    bridge_seam(mut pixels, dots, 8u32, 8u32, 1u32, 1u32, 0u32)
+    bridge_pool(mut pixels, dots, 8u32, 8u32, 4.0, 1.0, 4.0, 2.0, 1.0, 0.0, 1u32, 4u32, 0.0, 2.0, 0u32, 0u32)
+    bridge_curtain(mut pixels, dots, 8u32, 8u32, 4.0, 1.0, 0.0, 1u32, 4u32, 0.0, 2.0, 0u32, 0u32, 0u32, 0u32)
+    pixels[0].to_u32()
+}
+
+test "halfway across, the old page is completely covered, and only in the new colors" {
+    let pixels = Vec.filled<u8>(96 * 60 * 4, 0u8)
+    let dots = Vec.filled<u8>(4096, 128u8)
+    for grid in 0..2u32 {
+        for seed in 0..40u64 {
+            pour(mut pixels, dots, 96, 60, 1.0, seed, grid, 0x0a0a0cu32, 0xff5a1fu32, 0xd6d3ccu32)
+            for i in 0..96 * 60 { assert pixels[i * 4 + 3] == 255u8; assert pixels[i * 4] == 214u8 }
+        }
+    }
+}
+
+test "just before halfway there's no old paint left to make it jump" {
+    let pixels = Vec.filled<u8>(96 * 60 * 4, 0u8)
+    let dots = Vec.filled<u8>(4096, 128u8)
+    pour(mut pixels, dots, 96, 60, 0.99, 3, 1u32, 0x0a0a0cu32, 0x0a0a0cu32, 0xd6d3ccu32)
+    for i in 0..96 * 50 { assert pixels[i * 4] == 214u8 }
+}
+
+test "it starts with nothing on the page and leaves nothing behind" {
+    let pixels = Vec.filled<u8>(96 * 60 * 4, 9u8)
+    let dots = Vec.filled<u8>(4096, 128u8)
+    for seed in 0..40u64 {
+        pour(mut pixels, dots, 96, 60, 0.0, seed, 0u32, 0u32, 0u32, 0u32)
+        for i in 0..96 * 60 { assert pixels[i * 4 + 3] == 0u8 }
+        pour(mut pixels, dots, 96, 60, 2.0, seed, 1u32, 0u32, 0u32, 0u32)
+        for i in 0..96 * 60 { assert pixels[i * 4 + 3] == 0u8 }
+    }
+}
+
+test "a closed curtain shows nothing, and an open one covers its whole panel" {
+    let pixels = Vec.filled<u8>(96 * 60 * 4, 9u8)
+    let dots = Vec.filled<u8>(4096, 128u8)
+    curtain(mut pixels, dots, 96, 60, 30.0, 0.0, 3.0, 4, 14, 0.0, 4.0, 0u32, 0u32, 0u32, 0u32)
+    for i in 0..96 * 60 { assert pixels[i * 4 + 3] == 0u8 }
+    for s in 0..60u64 {
+        curtain(mut pixels, dots, 96, 60, 30.0, 1.0, s.to_f32() * 0.7, 4, 14, 0.0, 4.0, 0u32, 0u32, 0u32, 0u32)
+        for i in 0..96 * 29 { assert pixels[i * 4 + 3] == 255u8 }
+        for x in 0..96 { assert pixels[(59 * 96 + x) * 4 + 3] == 0u8 || s > 0 }
+    }
+}
+
+test "the pool holds still while its drips move" {
+    let first = Vec.filled<u8>(158 * 190 * 4, 0u8)
+    let later = Vec.filled<u8>(158 * 190 * 4, 0u8)
+    let dots = Vec.filled<u8>(4096, 128u8)
+    pool(mut first, dots, 158, 190, 150.0, 14.0, 40.0, 36.0, 1.0, 20.0, 5, 23, 10.0, 7.0, 0u32, 0u32)
+    pool(mut later, dots, 158, 190, 150.0, 14.0, 40.0, 36.0, 1.0, 23.0, 5, 23, 10.0, 7.0, 0u32, 0u32)
+    let moved = 0u64
+    for i in 0..158 * 190 {
+        if first[i * 4] != later[i * 4] || first[i * 4 + 3] != later[i * 4 + 3] { assert i / 158 > 100; moved += 1 }
+    }
+    assert moved > 0
+}
+
+test "the edge only ever moves down" {
+    for x in 0..200u64 {
+        let last = 0.0f32 - 1000.0
+        for i in 0..50u64 {
+            let at = front(x, 200, 120, i.to_f32() / 49.0, 5)
+            assert at >= last
+            last = at
+        }
+    }
+}

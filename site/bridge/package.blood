@@ -1,0 +1,8 @@
+/// Bridge: what logxrithm.com and pocketdither.com share. The pour between them, and the dotted edges on both.
+Package {
+    name: "bridge"
+    src: "."
+    entry: "bridge.root"
+    caps: []
+    ffi: Ffi { symbols: ["bridge_*"] }
+}
